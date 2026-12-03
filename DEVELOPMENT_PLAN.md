@@ -23,7 +23,7 @@ Use the [lesson authoring guide](wiki/lesson-authoring.md) for new sections. Ver
 
 The target is an 11-year-old who can add and subtract whole numbers and recognise multiplication but may be new to signed numbers, fractions, and algebra. Start with a brief, optional check of the prerequisites. Offer a short example when the learner needs a reminder. Recommend catalogue order **1, 2, 3, 4, 5, 6, 9**, while keeping available Core lessons open for choice and review.
 
-Lessons 1, 2 and 3 run in the app. Lessons 1 and 2 have expanded question banks, same-skill guided retries and new number-line examples. Lesson 3 adds labelled algebra tiles, typed simplification exercises, and a 10-question quiz. Its checker compares integer-coefficient polynomials in one variable exactly and checks that like powers have been collected. The next build step is Lesson 4, including checks for expanded answer form. Lessons 5, 6 and 9 remain planned.
+Lessons 1–6 run in the app. Lesson 4 uses a four-product grid for double brackets. Lesson 5 uses expansion to check factorisation. Lesson 6 teaches solving by keeping both sides equal, then reviews ordinary fractions with labelled strips. The Lesson 6 quiz includes a word problem and rotates its two fraction questions across attempts. The next build step is Lesson 9, Linear Simultaneous Equations.
 
 ### Lesson map
 

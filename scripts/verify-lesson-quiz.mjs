@@ -10,6 +10,10 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   const main = page.locator('main');
   const button = name => main.getByRole('button', { name, exact: true });
+  const navigateFromHeader = async name => {
+    await page.getByRole('button', { name: 'Navigation menu', exact: true }).tap();
+    await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name, exact: true }).tap();
+  };
   const progress = () => page.evaluate(() => JSON.parse(localStorage.getItem('maths-academy.progress')));
   const quiz = async (id = 1) => (await progress()).lessonQuizzes[id];
   const stars = count => main.getByText(new RegExp(`${count} of 3 stars$`)).waitFor();
@@ -94,14 +98,14 @@ try {
     await page.reload();
     await stars(count);
   }
-  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Progress', exact: true }).tap();
+  await navigateFromHeader('Progress');
   await stars(3);
   const history = main.locator('.quiz-history');
   await history.getByText('Quiz history · 4 attempts', { exact: true }).tap();
   assert.deepEqual(await history.locator('strong').allTextContents(), ['10/10', '10/10', '10/10', '8/10']);
   assert.equal(await main.locator('.progress-lessons li').filter({ hasText: 'Algebraic Operations' }).locator('.lesson-stars').count(), 0);
   for (const menu of ['Learn', 'Exercises', 'Quiz']) {
-    await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: menu, exact: true }).tap();
+    await navigateFromHeader(menu);
     await main.getByRole('heading', { name: menu === 'Learn' ? 'Explore lessons' : menu, level: 1 }).waitFor();
     await main.getByLabel('Module', { exact: true }).selectOption('core');
     const cards = main.locator('.grid > li');

@@ -13,11 +13,16 @@ export const factorisingSections = [
   },
   {
     title: 'Factorise with a common number', topic: 1, prompt: 'Take one factor out of both terms.',
-    scenes: { expression: [['12x', 'divide'], [' + '], ['18', 'divide']], factorised: [['6', 'outside'], ['('], ['2x + 3', 'check'], [')']] },
+    scenes: {
+      expression: [['12x', 'divide'], [' + '], ['18', 'divide']],
+      factorised: [['6', 'outside'], ['('], ['2x + 3', 'check'], [')']],
+      partial: [['2', 'complete'], ['('], ['6x + 9', 'complete'], [')']],
+    },
     steps: [
       { id: 'divide', label: 'Divide both terms', scene: 'expression', focus: [0, 2], callout: '6 divides both terms. Divide each term by 6 to find what stays inside the bracket.', worked: '12x ÷ 6 = 2x. 18 ÷ 6 = 3.' },
       { id: 'outside', label: 'Write the factor outside', scene: 'factorised', focus: [0], callout: 'Put 6 outside the bracket. Put 2x and 3 inside.', worked: '12x + 18 = 6(2x + 3).' },
       { id: 'check', label: 'Expand to check', scene: 'factorised', focus: [0, 2], callout: 'Multiply both terms inside by 6. You get the expression you started with.', worked: '6 × 2x + 6 × 3 = 12x + 18.' },
+      { id: 'complete', label: 'Check the factor is greatest', scene: 'partial', focus: [0, 2], callout: 'Taking out 2 gives the right value. Both terms inside still share 3, so take out 2 × 3 instead.', worked: '2(6x + 9) = 6(2x + 3).' },
     ],
   },
   {

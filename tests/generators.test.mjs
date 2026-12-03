@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { generate, lessons, makeQuiz } from '../syllabuses/algebra-beginners/intro.js';
 import { parseNumber } from '../js/validation/numeric.js';
+import { gradePolynomial } from '../js/validation/polynomial.js';
 
 function greatestDivisor(a, b) {
   for (let divisor = Math.min(a, b); divisor > 0; divisor--) {
@@ -67,6 +68,28 @@ function expected(question) {
       return `${factor > 1 ? factor : ''}${variable}(${a / factor}${variable} ${sign} ${b / factor})`;
     }
     case 'shared-letter': return variable;
+    case 'linear-add': return b - a;
+    case 'linear-subtract': return b + a;
+    case 'linear-multiply': return b / a;
+    case 'linear-divide': return b * a;
+    case 'linear-two-add':
+    case 'linear-packs': return (c - b) / a;
+    case 'linear-two-subtract': return (c + b) / a;
+    case 'linear-bracket-add': return c / a - b;
+    case 'linear-bracket-subtract': return c / a + b;
+    case 'linear-both-positive':
+    case 'linear-both-negative':
+      assert.notEqual(a, c, question.prompt);
+      return (values[3] - b) / (a - c);
+    case 'fraction-equivalent': return c / b;
+    case 'fraction-denominator': return values[3];
+    case 'fraction-add':
+    case 'fraction-subtract':
+    case 'fraction-multiply':
+    case 'fraction-divide': {
+      const [top, bottom] = parseNumber(question.prompt.slice('Calculate '.length, -1));
+      return bottom === 1n ? String(top) : `${top}/${bottom}`;
+    }
     default: {
       assert.match(question.prompt, /^Calculate .+\.$/);
       const numeric = question.prompt.slice('Calculate '.length, -1).replace(/(\d+)²/g, '($1 × $1)');
@@ -86,6 +109,7 @@ for (const lesson of Object.keys(lessons).map(Number)) {
           assert.equal(question.answer, expected(question), question.prompt);
           assert.ok(question.hint && question.solution);
           if (question.options) assert.equal(question.options.filter(value => value === question.answer).length, 1);
+          if (question.grading) assert.equal(gradePolynomial(question.answer, question.answer, question.grading), 'correct', question.prompt);
         }
       }
     });
@@ -112,7 +136,7 @@ test('selected lessons control all ten questions and preserve topic coverage', (
         assert.equal(quiz.length, 10);
         assert.ok(quiz.every(question => question.lesson === id));
         const counts = lessons[id].map(({ topic }) => quiz.filter(question => question.topic === topic).length);
-        assert.deepEqual(counts, { 1: [5, 2, 3], 2: [5, 5], 3: [3, 4, 3], 4: [4, 3, 3], 5: [2, 4, 4] }[id]);
+        assert.deepEqual(counts, { 1: [5, 2, 3], 2: [5, 5], 3: [3, 4, 3], 4: [4, 3, 3], 5: [2, 4, 4], 6: [2, 2, 2, 2, 2] }[id]);
         for (const { topic } of lessons[id]) {
           const families = new Set(quiz.filter(question => question.topic === topic).map(question => question.family));
           const count = quiz.filter(question => question.topic === topic).length;
@@ -125,7 +149,7 @@ test('selected lessons control all ten questions and preserve topic coverage', (
     assert.deepEqual(makeQuiz(17, difficulty, [2, 1, 2]), makeQuiz(17, difficulty));
   }
   assert.throws(() => makeQuiz(11, 'easy', []), /available lesson/);
-  assert.throws(() => makeQuiz(11, 'easy', [6]), /available lesson/);
+  assert.throws(() => makeQuiz(11, 'easy', [9]), /available lesson/);
 });
 
 test('Lesson 2 quiz rotates multiplication and division and assesses both left-to-right rules', () => {
@@ -140,18 +164,29 @@ test('Lesson 2 quiz rotates multiplication and division and assesses both left-t
 });
 
 test('unregistered lessons, topics and question families cannot fall through to arithmetic', () => {
-  assert.throws(() => generate(6, 0, 0), /No questions are registered/);
+  assert.throws(() => generate(9, 0, 0), /No questions are registered/);
   assert.throws(() => generate(1, 9, 0), /No questions are registered/);
   assert.throws(() => generate(2, 0, 0, 'standard', 'powers'), /unavailable/);
 });
 
-test('a quiz with all five available Core lessons includes two distinct questions from each', () => {
+test('a quiz with all available Core lessons balances coverage and avoids duplicate prompts', () => {
   for (const difficulty of ['easy', 'standard', 'challenge']) {
     for (let seed = 0; seed < 100; seed++) {
-      const selected = [1, 2, 3, 4, 5];
+      const selected = Object.keys(lessons).map(Number);
       const quiz = makeQuiz(seed, difficulty, selected);
       assert.equal(new Set(quiz.map(question => question.prompt)).size, 10);
-      for (const lesson of selected) assert.equal(quiz.filter(question => question.lesson === lesson).length, 2);
+      const counts = selected.map(lesson => quiz.filter(question => question.lesson === lesson).length);
+      assert.ok(Math.min(...counts) >= 1 && Math.max(...counts) - Math.min(...counts) <= 1);
     }
   }
+});
+
+test('every Lesson 6 quiz includes a word problem and fraction coverage rotates across seeds', () => {
+  const families = new Set();
+  for (let seed = 0; seed < 12; seed++) {
+    const quiz = makeQuiz(seed, 'standard', [6]);
+    assert.ok(quiz.some(question => question.family === 'linear-packs'));
+    for (const question of quiz.filter(question => question.topic === 4)) families.add(question.family);
+  }
+  assert.deepEqual(families, new Set(['fraction-equivalent', 'fraction-denominator', 'fraction-add', 'fraction-subtract', 'fraction-multiply', 'fraction-divide']));
 });

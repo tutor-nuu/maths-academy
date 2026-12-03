@@ -41,6 +41,10 @@ Label each quantity directly, keep instructions next to the maths, and make ever
 
 In Lesson 3, the labelled tiles show three copies of `x` and one `−x` cancelling to leave two copies. Keep the constant visible in the expression while the variable terms are being grouped. When a typed answer has the right value but still needs collecting, tell the learner what to finish. Check equivalent collected answers such as `2x + 2` and `2 + 2x` against the same prompt.
 
+In Lesson 4, label each product in the double-bracket grid so a learner can follow it with touch or a keyboard. Explain why each sign stays with its term before multiplying. In Lesson 5, use the same expansion operation to check a factorisation. Compare `2(6x + 9)` with `6(2x + 3)` and show that both numbers inside the first bracket still share 3.
+
+In Lesson 6, use a balance to show the same operation on both sides. When translating a word problem, label the unknown quantity in the strip before writing the equation. For ordinary fractions, draw each whole at the same size and label the number of selected equal parts. Use brackets around fractions in typed multiplication and division prompts so the operation between them is clear.
+
 The [Core algebra build plan](../DEVELOPMENT_PLAN.md#core-algebra-build-plan) maps examples and assessment coverage for all seven lessons.
 
 ## Lesson 1 retrospective

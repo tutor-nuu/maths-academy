@@ -9,7 +9,7 @@ import { logLessonQuizAttempt, makeCorrectionSession, quizHistoryDetails, record
 
 const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 const unfinished = session => Boolean(session && !session.passed && session.index < session.questions.length);
-const normalizedChoice = value => value.replace(/\s+/gu, '').replaceAll('−', '-').replaceAll('×', '*')
+const normalizedChoice = value => value.replace(/\s+/gu, '').replaceAll('−', '-').replace(/[×∗]/g, '*')
   .replaceAll('÷', '/').replaceAll('-:', '/').replaceAll('²', '^2').replaceAll('^(2)', '^2');
 const sectionPosition = (id, topic) => lessons[id].findIndex(segment => segment.topic === topic);
 const sectionUnlocked = (completed, id, index) => lessons[id].slice(0, index).every(segment => completed?.[`${id}/${segment.topic}`]);

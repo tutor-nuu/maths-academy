@@ -6,7 +6,9 @@ import { logLessonQuizAttempt, quizHistoryDetails, starSummary } from './lesson-
 import { correctCount } from './lesson-interaction.js';
 
 const app = document.querySelector('#app');
-const links = [...document.querySelectorAll('.site-header nav a')];
+const menu = document.querySelector('#site-menu');
+const menuToggle = document.querySelector('.site-menu-toggle');
+const links = [...menu.querySelectorAll('a'), document.querySelector('.site-login')];
 const headerLessonTitle = document.querySelector('#header-lesson-title');
 const profiles = createProfiles({
   getItem: key => localStorage.getItem(key),
@@ -15,6 +17,30 @@ const profiles = createProfiles({
 let settings = profiles.progress();
 let finishedLessonId;
 const idlePose = createCompanionRotation();
+
+function setMenuOpen(open) {
+  menu.hidden = !open;
+  menuToggle.setAttribute('aria-expanded', String(open));
+}
+
+menuToggle.addEventListener('click', () => setMenuOpen(menu.hidden));
+menu.addEventListener('click', event => {
+  const destination = event.target.closest('a');
+  if (!destination) return;
+  setMenuOpen(false);
+  if (destination.hash === location.hash) menuToggle.focus();
+});
+for (const eventName of ['pointerdown', 'focusin']) {
+  document.addEventListener(eventName, event => {
+    if (!menu.hidden && !menu.contains(event.target) && !menuToggle.contains(event.target)) setMenuOpen(false);
+  });
+}
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || menu.hidden) return;
+  event.preventDefault();
+  setMenuOpen(false);
+  menuToggle.focus();
+});
 
 function element(tag, value, className) {
   const node = document.createElement(tag);
@@ -350,6 +376,7 @@ try {
   const syllabus = await loadSyllabus('algebra-beginners');
   render(syllabus);
   window.addEventListener('hashchange', () => {
+    setMenuOpen(false);
     render(syllabus);
     app.focus();
   });

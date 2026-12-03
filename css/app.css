@@ -27,9 +27,41 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
-.site-header { background: var(--card); border-bottom: 1px solid var(--line); padding: .75rem max(1rem, calc((100% - 66rem) / 2)); }
+.site-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: .7rem;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  padding: .75rem max(1rem, calc((100% - 66rem) / 2));
+}
+.site-actions { position: relative; display: flex; align-items: center; gap: .35rem; }
+.site-menu-toggle.button { width: 44px; justify-content: center; padding: 0; }
+.site-menu-dots { display: grid; grid-template-columns: repeat(3, 4px); gap: 3px; }
+.site-menu-dots span { width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+.site-menu {
+  position: absolute;
+  z-index: 4;
+  inset-block-start: calc(100% + .5rem);
+  inset-inline-start: 0;
+  display: grid;
+  width: min(17rem, calc(100vw - 2rem));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .35rem;
+  margin: 0;
+  padding: .5rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--card);
+  box-shadow: 0 .5rem 1.4rem #1819282b;
+}
+.site-menu[hidden] { display: none; }
+.site-menu a { justify-content: center; background: var(--bg); }
+.site-menu a:hover, .site-menu a[aria-current="page"] { background: var(--soft); }
+.site-login[aria-current="page"], .site-menu-toggle[aria-expanded="true"] { box-shadow: inset 0 0 0 1px var(--accent); }
 .brand { font-weight: 800; font-size: 1.25rem; }
-.site-identity { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .65rem; }
+.site-identity { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .65rem; padding-block: .27rem; }
 .header-lesson { color: var(--muted); font-size: .95rem; font-weight: 650; }
 .header-lesson-separator { margin-inline-end: .65rem; }
 nav { display: flex; gap: .2rem; flex-wrap: wrap; margin-top: .4rem; }
@@ -146,7 +178,14 @@ output { display: block; margin: .4rem 0; font-variant-numeric: tabular-nums; }
 .progress-dialog li { display: flex; justify-content: space-between; gap: .7rem; border-bottom: 1px solid var(--line); padding: .65rem 0; }
 .progress-dialog small { color: var(--muted); }
 .lesson-demo { margin: .9rem 0; padding: clamp(.7rem, 2vw, 1.4rem); border: 1px solid var(--line); border-radius: .9rem; background: var(--bg); }
-.number-line-example:empty, .algebra-tile-groups:empty, .worked-example-step:empty { display: none; }
+.number-line-example:empty, .algebra-tile-groups:empty, .lesson-strips:empty, .worked-example-step:empty { display: none; }
+.lesson-strips { margin: .75rem auto 0; max-width: 24rem; text-align: center; }
+.lesson-strips p { margin: .25rem 0 0; font-weight: 650; }
+.word-problem-strip, .fraction-strip-bar { display: flex; }
+.word-problem-strip span { flex: 1; padding: .3rem; border: 1px solid var(--line); background: var(--soft); }
+.fraction-strip { display: grid; grid-template-columns: 2.25rem 1fr; align-items: center; gap: .4rem; margin-block: .35rem; }
+.fraction-strip-bar span { flex: 1; height: 1.1rem; border: 1px solid var(--line); }
+.fraction-strip-bar .filled { background: var(--soft); border-color: var(--accent); }
 .algebra-tile-groups, .algebra-tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; }
 .algebra-tile-groups { gap: .5rem 1rem; margin-top: .55rem; text-align: center; }
 .algebra-tiles { list-style: none; padding: 0; margin: .25rem 0 0; }
@@ -272,6 +311,5 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 @media (min-width: 48rem) {
   .subject-cards { width: 80%; }
   .subject-card { grid-template-areas: 'copy art'; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
-  .site-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1rem; }
   nav { margin-top: 0; }
 }

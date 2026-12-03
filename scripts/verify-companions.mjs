@@ -112,7 +112,7 @@ try {
   await page.getByRole('button', { name: 'Log in', exact: true }).tap();
   await page.waitForURL('**/#home');
   await page.reload();
-  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Login' }).tap();
+  await page.getByRole('banner').getByRole('link', { name: 'Login', exact: true }).tap();
   await page.getByRole('heading', { name: 'Using Second learner’s profile' }).waitFor();
   await page.getByRole('button', { name: 'Log out to Guest' }).tap();
   await companion('gecko');

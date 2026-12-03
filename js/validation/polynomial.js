@@ -5,7 +5,7 @@ const LIMIT_HELP = 'Use smaller numbers or powers in your answer.';
 
 function parse(input, variable) {
   if (input.length > 120) throw new Error('Enter a shorter expression.');
-  const normalized = input.replaceAll('−', '-').replace(/[×·]/g, '*')
+  const normalized = input.replaceAll('−', '-').replace(/[×·∗]/g, '*')
     .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, digits => `^${Array.from(digits, digit => '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(digit)).join('')}`);
   const tokens = normalized.match(/\d+|[^\s]/gu) ?? [];
   let index = 0;

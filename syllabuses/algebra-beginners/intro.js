@@ -2,6 +2,7 @@ import { guidedFamilies, questionFamilies, quizBlueprints } from './questions.js
 import { simplifyingSections } from './simplifying.js';
 import { expandingSections } from './expanding.js';
 import { factorisingSections } from './factorising.js';
+import { linearSections } from './linear.js';
 
 export const lessons = {
   1: [
@@ -62,6 +63,7 @@ export const lessons = {
   3: simplifyingSections,
   4: expandingSections,
   5: factorisingSections,
+  6: linearSections,
 };
 
 export function generate(lesson, topic, seed, difficulty = 'standard', family) {
@@ -121,7 +123,8 @@ export function makeQuiz(seed, difficulty, selected = [1, 2]) {
     const lesson = lessonIds[slot % lessonIds.length];
     const sections = lessons[lesson];
     const topic = quizSlots ? quizSlots[slot].topic : sections[Math.floor(slot / lessonIds.length) % sections.length].topic;
-    const family = quizSlots ? quizSlots[slot].family : undefined;
+    const coverage = quizSlots?.[slot]?.family;
+    const family = Array.isArray(coverage) ? coverage[((seed + slot) >>> 0) % coverage.length] : coverage;
     const before = questions.length;
     for (let retry = 0; retry < 256; retry++) {
       const question = generate(lesson, topic, (seed + variation++) >>> 0, difficulty, family);

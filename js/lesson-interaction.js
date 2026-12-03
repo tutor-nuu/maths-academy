@@ -27,6 +27,7 @@ export function guidedDemo(segment, node, button) {
   caption.setAttribute('aria-live', 'polite');
   const illustration = node('div', '', 'number-line-example');
   const tiles = node('div', '', 'algebra-tile-groups');
+  const strips = node('div', '', 'lesson-strips');
   const worked = node('p', '', 'worked-example-step');
   const controls = node('div', '', 'lesson-controls');
   const gridButtons = [];
@@ -123,13 +124,30 @@ export function guidedDemo(segment, node, button) {
       group.append(node('strong', label), list);
       return group;
     }));
+    strips.replaceChildren();
+    if (step.strip) {
+      const parts = node('div', '', 'word-problem-strip');
+      parts.append(...step.strip.parts.map(part => node('span', part)));
+      strips.append(parts, node('p', step.strip.total));
+    }
+    for (const [filled, total] of step.fractionStrips ?? []) {
+      const row = node('div', '', 'fraction-strip');
+      const label = node('span', `${filled}/${total}`);
+      label.setAttribute('aria-hidden', 'true');
+      const bar = node('div', '', 'fraction-strip-bar');
+      bar.setAttribute('role', 'img');
+      bar.setAttribute('aria-label', `${filled} of ${total} equal parts`);
+      for (let part = 0; part < total; part++) bar.append(node('span', '', part < filled ? 'filled' : ''));
+      row.append(label, bar);
+      strips.append(row);
+    }
     worked.textContent = step.worked ?? '';
     choices.forEach((choice, i) => choice.setAttribute('aria-pressed', String(i === index)));
     for (const cell of gridButtons) cell.control.setAttribute('aria-pressed', String(cell.index === index));
   }
   controls.append(...choices);
   if (segment.prompt) stage.append(node('p', segment.prompt, 'lesson-prompt'));
-  stage.append(expression, illustration, tiles);
+  stage.append(expression, illustration, tiles, strips);
   if (segment.productGrid) stage.append(makeProductGrid(segment.productGrid));
   stage.append(caption, worked, controls);
   const reading = node('section', '', 'lesson-reading');

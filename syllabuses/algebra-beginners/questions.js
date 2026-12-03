@@ -1,6 +1,7 @@
 import { simplifyingQuestionFamilies } from './simplifying.js';
 import { expandingQuestionFamilies } from './expanding.js';
 import { factorisingQuestionFamilies } from './factorising.js';
+import { linearQuestionFamilies } from './linear.js';
 
 const signed = value => String(value).replace('-', '−');
 const bracketed = value => value < 0 ? `(${signed(value)})` : String(value);
@@ -9,6 +10,7 @@ export const questionFamilies = {
   3: simplifyingQuestionFamilies,
   4: expandingQuestionFamilies,
   5: factorisingQuestionFamilies,
+  6: linearQuestionFamilies,
   1: {
     0: {
       coefficient: ({ a, b, letter, q }) =>
@@ -134,6 +136,13 @@ export const quizBlueprints = {
     1: Object.keys(factorisingQuestionFamilies[1]),
     2: Object.keys(factorisingQuestionFamilies[2]),
   },
+  6: {
+    0: [['linear-add', 'linear-subtract'], ['linear-multiply', 'linear-divide']],
+    1: [['linear-two-add', 'linear-two-subtract'], 'linear-packs'],
+    2: Object.keys(linearQuestionFamilies[2]),
+    3: Object.keys(linearQuestionFamilies[3]),
+    4: [['fraction-equivalent', 'fraction-denominator', 'fraction-add', 'fraction-subtract'], ['fraction-multiply', 'fraction-divide']],
+  },
 };
 
 export const guidedFamilies = {
@@ -142,4 +151,9 @@ export const guidedFamilies = {
   3: { 0: ['match-letter', 'match-power'], 1: ['collect-constant', 'collect-negative'], 2: ['multiply-letters', 'multiply-negative'] },
   4: { 0: ['expand-single', 'expand-coefficient'], 1: ['expand-subtraction', 'expand-negative-minus'], 2: ['expand-double', 'double-middle'] },
   5: { 0: ['common-divisor', 'greatest-divisor'], 1: ['factor-sum', 'factor-difference'], 2: ['factor-letter', 'factor-letter-difference'] },
+  6: {
+    0: ['linear-add', 'linear-multiply'], 1: ['linear-two-add', 'linear-packs'],
+    2: ['linear-bracket-add', 'linear-bracket-subtract'], 3: ['linear-both-positive', 'linear-both-negative'],
+    4: ['fraction-add', 'fraction-divide'],
+  },
 };

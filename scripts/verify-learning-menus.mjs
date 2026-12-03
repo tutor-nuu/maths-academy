@@ -11,8 +11,12 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   const main = page.locator('main');
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
-  const go = async name => {
+  const navigateFromHeader = async name => {
+    await page.getByRole('button', { name: 'Navigation menu', exact: true }).tap();
     await nav.getByRole('link', { name, exact: true }).tap();
+  };
+  const go = async name => {
+    await navigateFromHeader(name);
     await main.getByRole('heading', { name: name === 'Learn' ? 'Explore lessons' : name, level: 1, exact: true }).waitFor();
     await main.getByLabel('Module', { exact: true }).waitFor();
   };
@@ -42,7 +46,7 @@ try {
     assert.equal(await main.locator('.grid > li').count(), 0);
     await module.selectOption('core');
     assert.equal(await main.locator('.grid > li').count(), 7);
-    assert.equal(await main.getByText('Coming soon', { exact: true }).count(), 2);
+    assert.equal(await main.getByText('Coming soon', { exact: true }).count(), 1);
     await module.selectOption('extended');
     assert.equal(await main.locator('.grid > li').count(), 6);
     assert.equal(await main.getByText('Coming soon', { exact: true }).count(), 6);
@@ -57,7 +61,7 @@ try {
   assert.equal(await main.locator('.grid > li').first().getByRole('heading').textContent(), 'Quick Core Revision');
   assert.equal(await main.getByRole('link', { name: 'Open lesson' }).count(), 0);
 
-  await nav.getByRole('link', { name: 'Progress', exact: true }).tap();
+  await navigateFromHeader('Progress');
   await main.getByText('Open a lesson to start tracking your progress.').waitFor();
   assert.equal(await main.locator('.progress-module').count(), 0);
 
@@ -69,7 +73,7 @@ try {
   await main.getByRole('button', { name: /^Start exercises: 1\.1/ }).tap();
   await main.getByText('0 of 2 correct', { exact: true }).waitFor();
   await answer('practice');
-  await nav.getByRole('link', { name: 'Progress', exact: true }).tap();
+  await navigateFromHeader('Progress');
   await progressRow('Introduction to Algebra').getByText('In progress', { exact: true }).waitFor();
   assert.equal(await main.locator('.progress-module').count(), 1);
   assert.ok(await main.getByRole('heading', { name: 'Algebra for Beginners (Core)' }).isVisible());
@@ -77,7 +81,8 @@ try {
   assert.ok(await progressRow('Simplifying Expressions').getByText('Not started', { exact: true }).isVisible());
   assert.ok(await progressRow('Expanding Brackets').getByText('Not started', { exact: true }).isVisible());
   assert.ok(await progressRow('Factorisation').getByText('Not started', { exact: true }).isVisible());
-  assert.ok(await progressRow('Linear Equations').getByText('Coming soon', { exact: true }).isVisible());
+  assert.ok(await progressRow('Linear Equations').getByText('Not started', { exact: true }).isVisible());
+  assert.ok(await progressRow('Linear Simultaneous Equations').getByText('Coming soon', { exact: true }).isVisible());
   await go('Exercises');
   await main.getByRole('button', { name: /^Resume exercises · 1\.1/ }).tap();
   await main.getByRole('button', { name: 'Next question', exact: true }).tap();
@@ -130,11 +135,11 @@ try {
   await page.reload();
   await introCard.getByText('✓ Complete', { exact: true }).waitFor();
   assert.equal(await module.inputValue(), 'core');
-  await nav.getByRole('link', { name: 'Progress', exact: true }).tap();
+  await navigateFromHeader('Progress');
   await progressRow('Introduction to Algebra').getByText('✓ Complete', { exact: true }).waitFor();
   await progressRow('Algebraic Operations').getByRole('link').tap();
   await main.getByRole('heading', { name: '2.1 Move on a number line' }).waitFor();
-  await nav.getByRole('link', { name: 'Progress', exact: true }).tap();
+  await navigateFromHeader('Progress');
   await progressRow('Algebraic Operations').getByText('In progress', { exact: true }).waitFor();
   await page.reload();
   await progressRow('Algebraic Operations').getByText('In progress', { exact: true }).waitFor();
@@ -182,7 +187,7 @@ try {
   await go('Quiz');
   await main.getByRole('button', { name: 'View last result' }).tap();
   await main.getByRole('heading', { name: 'You answered 10 of 10 correctly.' }).waitFor();
-  await nav.getByRole('link', { name: 'Progress', exact: true }).tap();
+  await navigateFromHeader('Progress');
   const customHistory = main.locator('.progress-module').filter({ has: page.getByRole('heading', { name: 'Custom quizzes' }) });
   await customHistory.getByText('Quiz history · 1 attempt', { exact: true }).tap();
   await customHistory.getByText('10/10', { exact: true }).waitFor();

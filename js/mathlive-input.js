@@ -4,7 +4,7 @@ const moduleURL = new URL('../vendor/mathlive/mathlive.min.mjs', import.meta.url
 
 export function numericMathLiveValue(ascii, latex) {
   if (latex.includes('\\placeholder')) throw new Error('Fill both parts of the fraction before checking.');
-  return ascii.replaceAll('-:', '/').trim();
+  return ascii.replaceAll('-:', '/').replaceAll('∗', '*').trim();
 }
 
 export async function enhanceNumericInput(nativeInput, { restoredLatex, readOnly, saveDraft, tools, powers }) {

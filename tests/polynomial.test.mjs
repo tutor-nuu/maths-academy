@@ -43,7 +43,7 @@ test('expansion grading accepts reordered results and recognises equivalent brac
 
 test('factorisation checks the greatest factor and a collected bracket exactly', () => {
   const settings = { type: 'factored-polynomial', variable: 'x' };
-  for (const answer of ['6(2x+3)', '(3+2x)*6', '6(3+2x)']) {
+  for (const answer of ['6(2x+3)', '(3+2x)*6', '(3+2x)∗6', '6(3+2x)']) {
     assert.equal(gradePolynomial(answer, '6(2x+3)', settings), 'correct', answer);
   }
   for (const answer of ['2(6x+9)', '12x+18', '-6(-2x-3)', '6(x+x+3)']) {

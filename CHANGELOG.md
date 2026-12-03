@@ -55,6 +55,12 @@
 - Passed 30 automated tests and Chrome checks for both lesson quizzes, the 320 px number line, guided hints and retries, mixed quizzes, saved progress, maths tools, and companion reactions. The WebKit smoke test timed out after 30 seconds.
 - Built Lesson 3 (Simplifying Expressions) with labelled algebra tiles, interactive callouts, guided practice, a square shortcut, and a 10-question quiz. Added exact one-variable polynomial marking that accepts reordered collected forms and gives specific feedback on equivalent expressions that still need simplifying.
 - Changed narrow-screen glossaries to stack labels above definitions. Verified the Lesson 3 flow at 320 px, including answer entry, same-skill replacements, quiz stars, and saved scores.
+- Built Lessons 4 and 5 with signed brackets, an interactive multiplication grid, common-factor examples and 10-question lesson quizzes. Added exact marking for expanded form and greatest-common-factor form, with feedback when an equivalent expression needs more work.
+- Passed 45 automated tests. Verified both lessons in Chrome at 320 px, including keyboard navigation of the grid, equivalent answer forms, same-skill retries, quiz stars and saved scores. Reran the lesson menu, quiz correction and Lesson 3 browser checks.
+- Built Lesson 6 with one-step and two-step equations, a card-pack word problem, equations with brackets and variables on both sides, and an ordinary-fractions review. Its 10-question quiz gives two questions per section, including a word problem and two fraction questions that rotate across attempts.
+- Passed 51 automated tests. Verified Lesson 6 in Chrome at 320 px, including balance steps, the word-problem strip, equivalent fraction input, guided quiz corrections, and the original score after reload. Reran lesson-menu and Lessons 4–5 browser checks.
+- Put Login at the top left with a nine-dot navigation menu beside it. The menu contains Home, Learn, Exercises, Quiz, and Progress and supports touch, keyboard, and Escape.
+- Verified the new header in Chrome on desktop and at 320 px in dark mode. Checked active destinations, outside dismissal, return focus, local profile access, and lesson and quiz navigation. All 51 automated tests passed.
 - Increased the subject titles on the two Home cards at phone and desktop widths.
 
 ImageGen prompt for `assets/adventure-islands.webp`:
