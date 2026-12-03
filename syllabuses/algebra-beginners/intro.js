@@ -3,6 +3,7 @@ import { simplifyingSections } from './simplifying.js';
 import { expandingSections } from './expanding.js';
 import { factorisingSections } from './factorising.js';
 import { linearSections } from './linear.js';
+import { simultaneousSections } from './simultaneous.js';
 
 export const lessons = {
   1: [
@@ -64,6 +65,7 @@ export const lessons = {
   4: expandingSections,
   5: factorisingSections,
   6: linearSections,
+  9: simultaneousSections,
 };
 
 export function generate(lesson, topic, seed, difficulty = 'standard', family) {
@@ -95,7 +97,10 @@ export function generate(lesson, topic, seed, difficulty = 'standard', family) {
   const polynomial = type => (prompt, answer, hint, solution) => ({
     ...q(prompt, answer, hint, solution), grading: { type, variable: letter },
   });
-  return families[selected]({ a, b, c, letter, pick, q, choose,
+  const pair = (prompt, x, y, hint, solution) => ({
+    ...q(prompt, { x, y }, hint, solution), grading: { type: 'number-pair' },
+  });
+  return families[selected]({ a, b, c, letter, pick, q, choose, pair,
     collected: polynomial('collected-polynomial'), expanded: polynomial('expanded-polynomial'),
     factored: polynomial('factored-polynomial'),
   });

@@ -61,6 +61,9 @@
 - Passed 51 automated tests. Verified Lesson 6 in Chrome at 320 px, including balance steps, the word-problem strip, equivalent fraction input, guided quiz corrections, and the original score after reload. Reran lesson-menu and Lessons 4–5 browser checks.
 - Put Login at the top left with a nine-dot navigation menu beside it. The menu contains Home, Learn, Exercises, Quiz, and Progress and supports touch, keyboard, and Escape.
 - Verified the new header in Chrome on desktop and at 320 px in dark mode. Checked active destinations, outside dismissal, return focus, local profile access, and lesson and quiz navigation. All 51 automated tests passed.
+- Built Lesson 9, Linear Simultaneous Equations, completing the seven-lesson Core catalogue. It includes a table for checking two clues, worked substitution and elimination, separately saved and graded `x` and `y` fields, and a 10-question quiz. Core completion now shows that Extended content is coming soon while its recap remains unbuilt.
+- Passed 55 automated tests, including unique solutions and balanced quizzes across all seven Core lessons. Verified Lesson 9 at 320 px in Chrome, including missing, swapped and partly correct answers, draft restoration, quiz corrections, custom quiz marking, and the Core completion state.
+- Displayed Linear Simultaneous Equations as Lesson 7, including sections 7.1–7.4. Saved progress, quiz history, and links keep lesson ID `9`, and Extended keeps its E1–E6 labels.
 - Increased the subject titles on the two Home cards at phone and desktop widths.
 
 ImageGen prompt for `assets/adventure-islands.webp`:

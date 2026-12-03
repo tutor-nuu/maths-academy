@@ -10,6 +10,30 @@ function greatestDivisor(a, b) {
   }
 }
 
+function solveSystem(prompt) {
+  const rows = prompt.split('\n').slice(1).map(line => {
+    const [left, right] = line.split(' = ');
+    function value(expression, x, y) {
+      const numeric = expression.replace(/(\d)(?=[xy])/g, '$1*').replaceAll('x', `(${x})`).replaceAll('y', `(${y})`);
+      const [numerator, denominator] = parseNumber(numeric);
+      assert.equal(denominator, 1n, line);
+      return Number(numerator);
+    }
+    const remainder = (x, y) => value(left, x, y) - value(right, x, y);
+    const constant = 0 - remainder(0, 0);
+    return [remainder(1, 0) + constant, remainder(0, 1) + constant, constant];
+  });
+  const [[a, b, c], [d, e, f]] = rows;
+  const determinant = a * e - b * d;
+  assert.notEqual(determinant, 0, prompt);
+  const x = (c * e - b * f) / determinant;
+  const y = (a * f - c * d) / determinant;
+  assert.ok(Number.isInteger(x) && Number.isInteger(y), prompt);
+  assert.equal(a * x + b * y, c, prompt);
+  assert.equal(d * x + e * y, f, prompt);
+  return { x, y };
+}
+
 function expected(question) {
   const values = question.prompt.match(/\d+/g).map(Number);
   const [a, b, c] = values;
@@ -83,6 +107,19 @@ function expected(question) {
       return (values[3] - b) / (a - c);
     case 'fraction-equivalent': return c / b;
     case 'fraction-denominator': return values[3];
+    case 'pair-sum': return a + b;
+    case 'pair-check': {
+      const y = values[3];
+      return Number(c + y === a) + Number(c - y === b);
+    }
+    case 'substitute-story': return { x: (a - b) / 2, y: (a + b) / 2 };
+    case 'substitute-y':
+    case 'substitute-x':
+    case 'substitute-coefficient':
+    case 'eliminate-add':
+    case 'eliminate-subtract':
+    case 'eliminate-negative':
+    case 'eliminate-matching-y': return solveSystem(question.prompt);
     case 'fraction-add':
     case 'fraction-subtract':
     case 'fraction-multiply':
@@ -106,10 +143,10 @@ for (const lesson of Object.keys(lessons).map(Number)) {
       for (const difficulty of ['easy', 'standard', 'challenge']) {
         for (let seed = 0; seed < 1000; seed++) {
           const question = generate(lesson, topic, seed, difficulty);
-          assert.equal(question.answer, expected(question), question.prompt);
+          assert.deepEqual(question.answer, expected(question), question.prompt);
           assert.ok(question.hint && question.solution);
           if (question.options) assert.equal(question.options.filter(value => value === question.answer).length, 1);
-          if (question.grading) assert.equal(gradePolynomial(question.answer, question.answer, question.grading), 'correct', question.prompt);
+          if (question.grading?.variable) assert.equal(gradePolynomial(question.answer, question.answer, question.grading), 'correct', question.prompt);
         }
       }
     });
@@ -136,20 +173,20 @@ test('selected lessons control all ten questions and preserve topic coverage', (
         assert.equal(quiz.length, 10);
         assert.ok(quiz.every(question => question.lesson === id));
         const counts = lessons[id].map(({ topic }) => quiz.filter(question => question.topic === topic).length);
-        assert.deepEqual(counts, { 1: [5, 2, 3], 2: [5, 5], 3: [3, 4, 3], 4: [4, 3, 3], 5: [2, 4, 4], 6: [2, 2, 2, 2, 2] }[id]);
+        assert.deepEqual(counts, { 1: [5, 2, 3], 2: [5, 5], 3: [3, 4, 3], 4: [4, 3, 3], 5: [2, 4, 4], 6: [2, 2, 2, 2, 2], 9: [2, 4, 4] }[id]);
         for (const { topic } of lessons[id]) {
           const families = new Set(quiz.filter(question => question.topic === topic).map(question => question.family));
           const count = quiz.filter(question => question.topic === topic).length;
           assert.equal(families.size, id === 1 && topic === 1 ? 2 : count);
         }
-        for (const question of quiz) assert.equal(question.answer, expected(question));
+        for (const question of quiz) assert.deepEqual(question.answer, expected(question));
         assert.equal(new Set(quiz.map(question => question.prompt)).size, 10);
       }
     }
     assert.deepEqual(makeQuiz(17, difficulty, [2, 1, 2]), makeQuiz(17, difficulty));
   }
   assert.throws(() => makeQuiz(11, 'easy', []), /available lesson/);
-  assert.throws(() => makeQuiz(11, 'easy', [9]), /available lesson/);
+  assert.throws(() => makeQuiz(11, 'easy', [11]), /available lesson/);
 });
 
 test('Lesson 2 quiz rotates multiplication and division and assesses both left-to-right rules', () => {
@@ -164,7 +201,7 @@ test('Lesson 2 quiz rotates multiplication and division and assesses both left-t
 });
 
 test('unregistered lessons, topics and question families cannot fall through to arithmetic', () => {
-  assert.throws(() => generate(9, 0, 0), /No questions are registered/);
+  assert.throws(() => generate(11, 0, 0), /No questions are registered/);
   assert.throws(() => generate(1, 9, 0), /No questions are registered/);
   assert.throws(() => generate(2, 0, 0, 'standard', 'powers'), /unavailable/);
 });

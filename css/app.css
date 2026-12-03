@@ -195,6 +195,10 @@ output { display: block; margin: .4rem 0; font-variant-numeric: tabular-nums; }
 .lesson-product-grid :is(th, td) { min-width: 2rem; }
 .lesson-product-grid button { width: 100%; min-width: 44px; margin: 0; background: var(--card); }
 .lesson-product-grid button[aria-pressed="true"] { color: var(--accent); border-color: currentColor; background: var(--soft); font-weight: 750; }
+.lesson-example-table { margin: .75rem auto; border-collapse: collapse; text-align: center; }
+.lesson-example-table :is(th, td) { padding: .25rem .55rem; border: 1px solid var(--line); }
+.lesson-example-table th { background: var(--soft); }
+.question-detail { margin: .25rem 0 .5rem; }
 .number-line-example { max-width: 30rem; margin: .75rem auto 0; }
 .number-line-track { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: .125rem; font-variant-numeric: tabular-nums; }
 .number-line-track span { text-align: center; padding-block: .24rem; border-bottom: 2px solid var(--line); }

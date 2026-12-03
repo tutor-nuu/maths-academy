@@ -9,7 +9,7 @@
     { "id": 4, "title": "Expanding Brackets" },
     { "id": 5, "title": "Factorisation" },
     { "id": 6, "title": "Linear Equations", "summary": "Find the value of an unknown variable and review ordinary fractions before Extended." },
-    { "id": 9, "title": "Linear Simultaneous Equations" },
+    { "id": 9, "number": 7, "title": "Linear Simultaneous Equations" },
     { "id": 11, "title": "Quick Core Revision", "tier": "extended", "code": "E1", "recap": true, "summary": "Try a short mixed warm-up on expressions, brackets, fractions and linear equations." },
     { "id": 12, "title": "Brackets and Quadratic Factorisation", "tier": "extended", "code": "E2", "summary": "Build on Core expansion and common factors to factorise quadratics." },
     { "id": 7, "title": "Algebraic Fractions", "tier": "extended", "code": "E3", "summary": "Simplify algebraic fractions and solve equations with fractions." },

@@ -2,6 +2,14 @@ const registry = {
   'algebra-beginners': new URL('../syllabuses/algebra-beginners/syllabus.json', import.meta.url),
 };
 
+export function lessonCode(lesson) {
+  return lesson.code ?? String(lesson.number ?? lesson.id);
+}
+
+export function lessonLabel(lesson) {
+  return lesson.code ?? `Lesson ${lessonCode(lesson)}`;
+}
+
 export async function loadSyllabus(id) {
   if (!Object.hasOwn(registry, id)) throw new Error('Unknown syllabus');
   const response = await fetch(registry[id]);

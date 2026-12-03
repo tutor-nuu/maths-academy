@@ -7,7 +7,7 @@ export function numericMathLiveValue(ascii, latex) {
   return ascii.replaceAll('-:', '/').replaceAll('∗', '*').trim();
 }
 
-export async function enhanceNumericInput(nativeInput, { restoredLatex, readOnly, saveDraft, tools, powers }) {
+export async function enhanceNumericInput(nativeInput, { restoredLatex, readOnly, saveDraft, tools, powers, variable }) {
   const initialValue = nativeInput.value;
   const { MathfieldElement } = await import(moduleURL.href);
   if (!nativeInput.isConnected) return null;
@@ -17,7 +17,7 @@ export async function enhanceNumericInput(nativeInput, { restoredLatex, readOnly
 
   const field = new MathfieldElement();
   field.id = nativeInput.id;
-  field.setAttribute('aria-label', 'Final answer');
+  field.setAttribute('aria-label', variable ? `Value of ${variable}` : 'Final answer');
   field.mathVirtualKeyboardPolicy = 'manual';
   field.readOnly = readOnly;
   field.value = nativeInput.value === initialValue ? restoredLatex ?? initialValue : nativeInput.value;
@@ -29,11 +29,11 @@ export async function enhanceNumericInput(nativeInput, { restoredLatex, readOnly
     const insert = powers ? iconButton('square', 'Square the previous term', () => {
       field.focus();
       field.insert('^{2}');
-    }) : iconButton('fraction', 'Insert fraction', () => {
+    }) : iconButton('fraction', variable ? `Insert fraction for ${variable}` : 'Insert fraction', () => {
       field.focus();
       field.insert('\\frac{#?}{#?}', { selectionMode: 'placeholder' });
     });
-    const keyboard = iconButton('keyboard', 'Maths keyboard', () => {
+    const keyboard = iconButton('keyboard', variable ? `Maths keyboard for ${variable}` : 'Maths keyboard', () => {
       const virtualKeyboard = window.mathVirtualKeyboard;
       if (virtualKeyboard.visible) virtualKeyboard.hide();
       else {

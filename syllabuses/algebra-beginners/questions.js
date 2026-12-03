@@ -2,6 +2,7 @@ import { simplifyingQuestionFamilies } from './simplifying.js';
 import { expandingQuestionFamilies } from './expanding.js';
 import { factorisingQuestionFamilies } from './factorising.js';
 import { linearQuestionFamilies } from './linear.js';
+import { simultaneousQuestionFamilies } from './simultaneous.js';
 
 const signed = value => String(value).replace('-', '−');
 const bracketed = value => value < 0 ? `(${signed(value)})` : String(value);
@@ -11,6 +12,7 @@ export const questionFamilies = {
   4: expandingQuestionFamilies,
   5: factorisingQuestionFamilies,
   6: linearQuestionFamilies,
+  9: simultaneousQuestionFamilies,
   1: {
     0: {
       coefficient: ({ a, b, letter, q }) =>
@@ -143,6 +145,11 @@ export const quizBlueprints = {
     3: Object.keys(linearQuestionFamilies[3]),
     4: [['fraction-equivalent', 'fraction-denominator', 'fraction-add', 'fraction-subtract'], ['fraction-multiply', 'fraction-divide']],
   },
+  9: {
+    0: Object.keys(simultaneousQuestionFamilies[0]),
+    1: Object.keys(simultaneousQuestionFamilies[1]),
+    2: Object.keys(simultaneousQuestionFamilies[2]),
+  },
 };
 
 export const guidedFamilies = {
@@ -156,4 +163,5 @@ export const guidedFamilies = {
     2: ['linear-bracket-add', 'linear-bracket-subtract'], 3: ['linear-both-positive', 'linear-both-negative'],
     4: ['fraction-add', 'fraction-divide'],
   },
+  9: { 0: ['pair-sum', 'pair-check'], 1: ['substitute-y', 'substitute-story'], 2: ['eliminate-add', 'eliminate-subtract'] },
 };

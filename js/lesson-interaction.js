@@ -149,6 +149,26 @@ export function guidedDemo(segment, node, button) {
   if (segment.prompt) stage.append(node('p', segment.prompt, 'lesson-prompt'));
   stage.append(expression, illustration, tiles, strips);
   if (segment.productGrid) stage.append(makeProductGrid(segment.productGrid));
+  if (segment.exampleTable) {
+    const { caption: name, headings, rows } = segment.exampleTable;
+    const table = node('table', '', 'lesson-example-table');
+    const head = node('thead');
+    const headingRow = node('tr');
+    for (const heading of headings) {
+      const column = node('th', heading);
+      column.scope = 'col';
+      headingRow.append(column);
+    }
+    head.append(headingRow);
+    const body = node('tbody');
+    for (const values of rows) {
+      const row = node('tr');
+      row.append(...values.map(value => node('td', String(value))));
+      body.append(row);
+    }
+    table.append(node('caption', name), head, body);
+    stage.append(table);
+  }
   stage.append(caption, worked, controls);
   const reading = node('section', '', 'lesson-reading');
   const glossary = node('dl');

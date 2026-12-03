@@ -8,7 +8,7 @@ For expressions and equations, define named `scenes` with `[text, stepId]` token
 
 For a grouped idea such as **Terms**, highlight several tokens from one step. Label a letter standing for a number **Variable**. When the learner needs to find its value, explain in the callout that the variable is called the **unknown** in that equation. In 1.1, `x` in `4x + 7` can take different values. In 1.2, `x` in `x + 7 = 10` is the unknown because its value needs to make both sides equal. In 1.3, the variable already has a given value to substitute. Call `+`, `−`, `×`, and `÷` operators.
 
-Keep a section’s stored `topic` ID stable when inserting or reordering sections. The displayed number comes from the section’s position. This keeps saved work with the right content.
+Keep stored lesson and `topic` IDs stable when inserting or reordering sections. Use the catalogue’s display number and the section’s position for labels. Linear Simultaneous Equations displays as Lesson 7 and keeps its stored lesson ID `9`. This keeps saved work with the right content.
 
 Label the expressions on either side of the equals sign **Left side expression** and **Right side expression**, as in Lesson 1.2.
 
@@ -44,6 +44,8 @@ In Lesson 3, the labelled tiles show three copies of `x` and one `−x` cancelli
 In Lesson 4, label each product in the double-bracket grid so a learner can follow it with touch or a keyboard. Explain why each sign stays with its term before multiplying. In Lesson 5, use the same expansion operation to check a factorisation. Compare `2(6x + 9)` with `6(2x + 3)` and show that both numbers inside the first bracket still share 3.
 
 In Lesson 6, use a balance to show the same operation on both sides. When translating a word problem, label the unknown quantity in the strip before writing the equation. For ordinary fractions, draw each whole at the same size and label the number of selected equal parts. Use brackets around fractions in typed multiplication and division prompts so the operation between them is clear.
+
+In Lesson 7, show how a pair can satisfy the first equation and still miss the second clue. Read each equation on its own line, and keep separate `x` and `y` labels for the answer fields. In guided feedback, identify the correct value when only one matches. Ask the learner to put both values back into both original equations.
 
 The [Core algebra build plan](../DEVELOPMENT_PLAN.md#core-algebra-build-plan) maps examples and assessment coverage for all seven lessons.
 

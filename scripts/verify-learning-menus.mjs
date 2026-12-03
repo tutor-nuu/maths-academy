@@ -46,7 +46,7 @@ try {
     assert.equal(await main.locator('.grid > li').count(), 0);
     await module.selectOption('core');
     assert.equal(await main.locator('.grid > li').count(), 7);
-    assert.equal(await main.getByText('Coming soon', { exact: true }).count(), 1);
+    assert.equal(await main.getByText('Coming soon', { exact: true }).count(), 0);
     await module.selectOption('extended');
     assert.equal(await main.locator('.grid > li').count(), 6);
     assert.equal(await main.getByText('Coming soon', { exact: true }).count(), 6);
@@ -82,7 +82,7 @@ try {
   assert.ok(await progressRow('Expanding Brackets').getByText('Not started', { exact: true }).isVisible());
   assert.ok(await progressRow('Factorisation').getByText('Not started', { exact: true }).isVisible());
   assert.ok(await progressRow('Linear Equations').getByText('Not started', { exact: true }).isVisible());
-  assert.ok(await progressRow('Linear Simultaneous Equations').getByText('Coming soon', { exact: true }).isVisible());
+  assert.ok(await progressRow('Linear Simultaneous Equations').getByText('Not started', { exact: true }).isVisible());
   await go('Exercises');
   await main.getByRole('button', { name: /^Resume exercises · 1\.1/ }).tap();
   await main.getByRole('button', { name: 'Next question', exact: true }).tap();

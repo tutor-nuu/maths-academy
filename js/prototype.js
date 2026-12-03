@@ -6,6 +6,7 @@ import { enhanceNumericInput } from './mathlive-input.js';
 import { iconButton } from './icons.js';
 import { correctCount, guidedDemo, nextGuidedQuestion, PASS_TARGET } from './lesson-interaction.js';
 import { logLessonQuizAttempt, makeCorrectionSession, quizHistoryDetails, recordLessonQuizResult, starSummary } from './lesson-quiz.js';
+import { lessonCode, lessonLabel } from './syllabus.js';
 
 const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 const unfinished = session => Boolean(session && !session.passed && session.index < session.questions.length);
@@ -19,7 +20,13 @@ const formInstructions = {
   'needs-factoring': 'Take out the greatest common factor with a positive coefficient.',
 };
 
-export function createPrototype(app, storage, node, render, companion, openLessonList) {
+export function createPrototype(app, storage, node, render, companion, openLessonList, syllabus) {
+  const lessonById = new Map(syllabus.lessons.map(lesson => [lesson.id, lesson]));
+
+  function sectionLabel(id, position) {
+    return `${lessonCode(lessonById.get(id))}.${position + 1}`;
+  }
+
   function button(label, action) {
     const control = node('button', label);
     control.type = 'button';
@@ -42,7 +49,7 @@ export function createPrototype(app, storage, node, render, companion, openLesso
     const quiz = saved.lessonQuizzes?.[lesson];
     return {
       index,
-      name: `${lesson}.${index + 1} Lesson quiz`,
+      name: `${sectionLabel(lesson, index)} Lesson quiz`,
       href: lessonRoute(lesson, index),
       unlocked: sectionUnlocked(saved.segments, lesson, index),
       complete: quiz?.stars !== undefined,
@@ -73,17 +80,18 @@ export function createPrototype(app, storage, node, render, companion, openLesso
     breadcrumbs.setAttribute('aria-label', 'Lesson progress');
     const learn = node('a', 'Learn');
     learn.href = '#learn';
-    const current = node('span', `Lesson ${lesson} › ${lesson}.${topic + 1}`);
+    const label = lessonLabel(lessonById.get(lesson));
+    const current = node('span', `${label} › ${sectionLabel(lesson, topic)}`);
     current.setAttribute('aria-current', 'step');
     const popup = node('dialog', '', 'card progress-dialog');
-    const title = node('h2', `Lesson ${lesson} progress`);
+    const title = node('h2', `${label} progress`);
     title.id = 'progress-title';
     popup.setAttribute('aria-labelledby', title.id);
     const list = node('ol');
     segments.forEach((section, index) => {
       const done = completed[`${lesson}/${section.topic}`];
       const unlocked = sectionUnlocked(completed, lesson, index);
-      const name = `${lesson}.${index + 1} ${section.title}`;
+      const name = `${sectionLabel(lesson, index)} ${section.title}`;
       const item = node('li');
       if (unlocked) {
         const link = node('a', name);
@@ -105,7 +113,7 @@ export function createPrototype(app, storage, node, render, companion, openLesso
 
   function continueLesson(lesson, topic) {
     const next = sectionPosition(lesson, topic) + 1;
-    return button(`Continue to ${lesson}.${next + 1}`, () => { location.hash = lessonRoute(lesson, next); });
+    return button(`Continue to ${sectionLabel(lesson, next)}`, () => { location.hash = lessonRoute(lesson, next); });
   }
 
   function newQuestion(session, family) {
@@ -148,7 +156,7 @@ export function createPrototype(app, storage, node, render, companion, openLesso
     const saved = storage.read();
     lessons[id].forEach((segment, index) => {
       const row = node('li');
-      const name = `${id}.${index + 1} ${segment.title}`;
+      const name = `${sectionLabel(id, index)} ${segment.title}`;
       const complete = saved.segments?.[`${id}/${segment.topic}`];
       if (!sectionUnlocked(saved.segments, id, index)) {
         row.append(node('span', name), node('small', 'Locked'));
@@ -203,22 +211,25 @@ export function createPrototype(app, storage, node, render, companion, openLesso
     }
     const attempt = session.attempts[session.index];
     const grading = question.grading;
+    const paired = grading?.type === 'number-pair';
     let mathEntry = null;
+    let secondEntry = null;
     let choices;
     const form = node('form', '', 'card');
     const counter = guided ? `${score} of ${PASS_TARGET} correct`
       : `${review ? 'Correction' : 'Question'} ${session.index + 1} of ${session.questions.length}`;
-    form.append(node('p', counter), node('h2', question.prompt));
+    const [prompt, ...details] = question.prompt.split('\n');
+    form.append(node('p', counter), node('h2', prompt), ...details.map(detail => node('p', detail, 'question-detail')));
     if (review) form.append(node('p', question.hint));
-    const label = node('label', 'Final answer', 'final-answer-label');
+    const label = node('label', paired ? 'Value of x' : 'Final answer', 'final-answer-label');
     const input = node('input');
     input.id = 'final-answer';
     label.htmlFor = input.id;
-    if (session.mathDraft) input.value = session.mathDraft.ascii.replaceAll('-:', '/');
+    input.value = session.mathDraft?.ascii?.replaceAll('-:', '/') ?? '';
     input.addEventListener('input', () => saveDraft({ ascii: input.value }));
     function saveDraft(draft) {
       if (choices) choices.value = question.options.find(option => normalizedChoice(option) === normalizedChoice(draft.ascii)) ?? '';
-      session.mathDraft = draft;
+      session.mathDraft = { ...session.mathDraft, ...draft };
       storage.update(save(session));
     }
     if (question.options && !attempt) {
@@ -243,6 +254,20 @@ export function createPrototype(app, storage, node, render, companion, openLesso
     const feedback = node('p');
     feedback.setAttribute('role', 'status');
     form.append(label, answerRow);
+    const secondInput = paired ? node('input') : null;
+    const secondTools = paired ? node('div', '', 'final-answer-tools') : null;
+    if (paired) {
+      const secondLabel = node('label', 'Value of y', 'final-answer-label');
+      const row = node('div', '', 'final-answer-row');
+      secondInput.id = 'second-answer';
+      secondLabel.htmlFor = secondInput.id;
+      secondInput.required = true;
+      secondInput.value = attempt?.secondAnswer ?? session.mathDraft?.second?.ascii?.replaceAll('-:', '/') ?? '';
+      secondInput.disabled = Boolean(attempt);
+      secondInput.addEventListener('input', () => saveDraft({ second: { ascii: secondInput.value } }));
+      row.append(secondInput, secondTools);
+      form.append(secondLabel, row);
+    }
     if (attempt) {
       input.value = attempt.answer;
       input.disabled = true;
@@ -254,6 +279,9 @@ export function createPrototype(app, storage, node, render, companion, openLesso
         const guidance = needsGuidedHint ? question.hint : question.solution;
         feedback.textContent = `Your expression has the same value. ${formInstructions[formIssue]} ${guidance}`;
       }
+      if (attempt.swapped) feedback.textContent += ' Check which value belongs to x and which belongs to y.';
+      else if (attempt.pairMatches?.[0] && !attempt.pairMatches[1]) feedback.textContent += ' Your x value is correct. Check y.';
+      else if (attempt.pairMatches?.[1] && !attempt.pairMatches[0]) feedback.textContent += ' Your y value is correct. Check x.';
       const passed = guided && score >= PASS_TARGET;
       const last = session.index + 1 === session.questions.length;
       let nextLabel = last ? 'See results' : 'Next question';
@@ -312,18 +340,34 @@ export function createPrototype(app, storage, node, render, companion, openLesso
       form.append(check, feedback);
       form.addEventListener('submit', event => {
         event.preventDefault();
+        let activeInput = mathEntry?.field ?? input;
         try {
           const answer = mathEntry ? mathEntry.answer() : input.value.trim().replaceAll('−', '-');
-          if (!answer) throw new Error('Enter your final answer.');
-          const result = grading ? gradePolynomial(answer, question.answer, grading) : null;
-          const correct = grading ? result === 'correct'
-            : question.options ? normalizedChoice(answer) === normalizedChoice(question.answer) : checkNumber(answer, question.answer);
-          session.attempts[session.index] = { answer, correct };
-          if (formInstructions[result]) session.attempts[session.index].formIssue = result;
-          if (mathEntry) session.attempts[session.index].latex = mathEntry.field.value;
+          if (!answer) throw new Error(paired ? 'Enter a value for x.' : 'Enter your final answer.');
+          let marked;
+          if (paired) {
+            const xCorrect = checkNumber(answer, question.answer.x);
+            activeInput = secondEntry?.field ?? secondInput;
+            const secondAnswer = secondEntry ? secondEntry.answer() : secondInput.value.trim().replaceAll('−', '-');
+            if (!secondAnswer) throw new Error('Enter a value for y.');
+            const yCorrect = checkNumber(secondAnswer, question.answer.y);
+            marked = { answer, secondAnswer, correct: xCorrect && yCorrect, pairMatches: [xCorrect, yCorrect] };
+            if (!xCorrect && !yCorrect) {
+              marked.swapped = checkNumber(answer, question.answer.y) && checkNumber(secondAnswer, question.answer.x);
+            }
+            if (secondEntry) marked.secondLatex = secondEntry.field.value;
+          } else {
+            const result = grading ? gradePolynomial(answer, question.answer, grading) : null;
+            const correct = grading ? result === 'correct'
+              : question.options ? normalizedChoice(answer) === normalizedChoice(question.answer) : checkNumber(answer, question.answer);
+            marked = { answer, correct };
+            if (formInstructions[result]) marked.formIssue = result;
+          }
+          if (mathEntry) marked.latex = mathEntry.field.value;
+          session.attempts[session.index] = marked;
         } catch (error) {
           feedback.textContent = error.message;
-          mathEntry?.field.focus();
+          activeInput.focus();
           return;
         }
         update(save(session));
@@ -336,10 +380,20 @@ export function createPrototype(app, storage, node, render, companion, openLesso
       readOnly: Boolean(attempt),
       saveDraft,
       tools,
-      powers: Boolean(grading),
+      powers: Boolean(grading && !paired),
+      variable: paired ? 'x' : undefined,
     }).then(entry => { mathEntry = entry; }).catch(() => {
       feedback.textContent ||= 'The maths editor is unavailable. Use / to type a fraction.';
     });
+    if (paired) {
+      enhanceNumericInput(secondInput, {
+        restoredLatex: attempt ? attempt.secondLatex : session.mathDraft?.second?.latex,
+        readOnly: Boolean(attempt), saveDraft: draft => saveDraft({ second: draft }), tools: secondTools,
+        variable: 'y',
+      }).then(entry => { secondEntry = entry; }).catch(() => {
+        feedback.textContent ||= 'The maths editor is unavailable. Enter the values in the two fields.';
+      });
+    }
     const pad = workingPad(session.workings?.[question.id], workings => {
       session.workings = { ...session.workings, [question.id]: workings };
       storage.update(save(session));
@@ -455,21 +509,21 @@ export function createPrototype(app, storage, node, render, companion, openLesso
         : Object.values(saved.practiceSessions ?? {}).reverse().find(unfinished);
       if (session) {
         const position = sectionPosition(session.lesson, session.topic);
-        const section = `${session.lesson}.${position + 1} ${lessons[session.lesson][position].title}`;
+        const section = `${sectionLabel(session.lesson, position)} ${lessons[session.lesson][position].title}`;
         app.append(button(`Resume exercises · ${section}`, () => openExercise(session)));
       }
     },
-    showExerciseSections(syllabus, id) {
-      app.append(node('h1', syllabus.lessons.find(item => item.id === id).title), sectionList(id, 'exercises'));
+    showExerciseSections(id) {
+      app.append(node('h1', lessonById.get(id).title), sectionList(id, 'exercises'));
     },
     showExerciseSession() {
       const current = storage.read().practice;
       const position = sectionPosition(current.lesson, current.topic);
       progress(current.lesson, position);
-      app.append(node('h1', `${current.lesson}.${position + 1} Guided practice`));
+      app.append(node('h1', `${sectionLabel(current.lesson, position)} Guided practice`));
       showSession('practice', current);
     },
-    showQuizSession(syllabus) {
+    showQuizSession() {
       const quiz = storage.read().quiz;
       const ids = new Set(quiz.questions.map(question => question.lesson));
       const names = syllabus.lessons.filter(lesson => ids.has(lesson.id)).map(lesson => lesson.title);
@@ -548,7 +602,7 @@ export function createPrototype(app, storage, node, render, companion, openLesso
       const segment = lessons[id][position];
       progress(id, position);
       const card = node('section', '', 'card segment');
-      card.append(node('h1', `${id}.${position + 1} ${segment.title}`, 'section-title'), guidedDemo(segment, node, button));
+      card.append(node('h1', `${sectionLabel(id, position)} ${segment.title}`, 'section-title'), guidedDemo(segment, node, button));
       if (segment.demo === 'substitute') card.append(substitutionDemo());
       const complete = saved.segments?.[`${id}/${segment.topic}`];
       const feedback = node('p');

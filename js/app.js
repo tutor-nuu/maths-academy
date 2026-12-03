@@ -1,5 +1,5 @@
 import { createProfiles } from './profiles.js';
-import { courseReadiness, loadSyllabus } from './syllabus.js';
+import { courseReadiness, lessonLabel, loadSyllabus } from './syllabus.js';
 import { createPrototype } from './prototype.js';
 import { createCompanion, createCompanionRotation } from './companion.js';
 import { logLessonQuizAttempt, quizHistoryDetails, starSummary } from './lesson-quiz.js';
@@ -60,7 +60,7 @@ function lessonGroup(title, lessons, actionFor, prerequisite, isComplete, lesson
   const list = element('ol', '', 'grid');
   for (const lesson of lessons) {
     const item = element('li', '', 'card');
-    item.append(element('small', lesson.code ?? `Lesson ${lesson.id}`, 'muted'), element('h3', lesson.title, 'lesson-card-title'));
+    item.append(element('small', lessonLabel(lesson), 'muted'), element('h3', lesson.title, 'lesson-card-title'));
     if (isComplete?.(lesson)) item.append(element('p', '✓ Complete', 'lesson-complete-label'));
     const stars = lessonQuizzes?.[lesson.id]?.stars;
     if (stars) item.append(element('p', starSummary(stars), 'lesson-stars'));
@@ -281,7 +281,7 @@ function render(syllabus) {
     const course = courses.find(item => item.lessons.some(lesson => lesson.id === id));
     location.hash = `learn/${course.id}`;
   }
-  const prototype = createPrototype(app, settings, element, () => render(syllabus), companion, openLessonList);
+  const prototype = createPrototype(app, settings, element, () => render(syllabus), companion, openLessonList, syllabus);
   const readiness = courseReadiness(syllabus, saved.segments, prototype.sectionTopics);
   const selectedLesson = syllabus.lessons.find(lesson => lesson.id === Number(lessonId));
   if (route === 'quiz' && readiness.canOpen(selectedLesson) && readiness.isComplete(selectedLesson)) {
@@ -319,8 +319,9 @@ function render(syllabus) {
   headerLessonTitle.textContent = lessonTitle;
   headerLessonTitle.parentElement.hidden = !lessonTitle;
   document.title = `${lessonTitle || link.textContent} | Maths Academy`;
-  const prerequisite = readiness.coreReady ? 'Start with Quick Core Revision.'
-    : `Finish Core before starting Extended. ${readiness.coreFinished} of ${readiness.coreTotal} Core lessons complete.`;
+  const recap = syllabus.lessons.find(lesson => lesson.recap);
+  const prerequisite = !readiness.coreReady ? `Finish Core before starting Extended. ${readiness.coreFinished} of ${readiness.coreTotal} Core lessons complete.`
+    : readiness.canOpen(recap) ? 'Start with Quick Core Revision.' : 'Core complete. Extended lessons are coming soon.';
   const chooseModule = (actionFor, selected, isComplete) => modulePicker(courses, course => lessonGroup(
     course.title, course.lessons, actionFor, course.id === 'extended' ? prerequisite : '', isComplete, saved.lessonQuizzes,
   ), selected);
@@ -352,11 +353,11 @@ function render(syllabus) {
     }
     app.append(chooseModule(openLesson, selected, readiness.isComplete));
   } else if (route === 'quiz') {
-    if (lessonId === 'session' && saved.quiz) prototype.showQuizSession(syllabus);
+    if (lessonId === 'session' && saved.quiz) prototype.showQuizSession();
     else prototype.showQuizPicker(chooseModule, readiness.canOpen);
   } else if (route === 'exercises') {
     if ((legacyPractice || lessonId === 'session') && saved.practice) prototype.showExerciseSession();
-    else if (readiness.canOpen(selectedLesson)) prototype.showExerciseSections(syllabus, Number(lessonId));
+    else if (readiness.canOpen(selectedLesson)) prototype.showExerciseSections(selectedLesson.id);
     else {
       app.append(element('h1', 'Exercises'));
       prototype.showExerciseResume();
